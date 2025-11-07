@@ -1,0 +1,83 @@
+import { ChatResponse } from "@/api/types";
+
+export interface StoredMessage {
+  role: "user" | "assistant";
+  content: string;
+  timestamp: number;
+  turnNumber?: number;
+}
+
+const CHAT_HISTORY_PREFIX = "chat:";
+const LAST_SESSION_KEY = "last_session_id";
+const LAST_LANGUAGE_KEY = "last_language";
+
+export const getChatHistory = (sessionId: string): StoredMessage[] => {
+  const key = `${CHAT_HISTORY_PREFIX}${sessionId}`;
+  const stored = localStorage.getItem(key);
+  if (!stored) return [];
+  try {
+    return JSON.parse(stored);
+  } catch {
+    return [];
+  }
+};
+
+export const saveChatHistory = (
+  sessionId: string,
+  messages: StoredMessage[]
+): void => {
+  const key = `${CHAT_HISTORY_PREFIX}${sessionId}`;
+  localStorage.setItem(key, JSON.stringify(messages));
+};
+
+export const addUserMessage = (
+  sessionId: string,
+  message: string
+): StoredMessage[] => {
+  const history = getChatHistory(sessionId);
+  const newMessage: StoredMessage = {
+    role: "user",
+    content: message,
+    timestamp: Date.now(),
+  };
+  const updated = [...history, newMessage];
+  saveChatHistory(sessionId, updated);
+  return updated;
+};
+
+export const addAssistantMessage = (
+  sessionId: string,
+  response: ChatResponse
+): StoredMessage[] => {
+  const history = getChatHistory(sessionId);
+  const newMessage: StoredMessage = {
+    role: "assistant",
+    content: response.reply,
+    timestamp: Date.now(),
+    turnNumber: response.turn_number,
+  };
+  const updated = [...history, newMessage];
+  saveChatHistory(sessionId, updated);
+  return updated;
+};
+
+export const clearChatHistory = (sessionId: string): void => {
+  const key = `${CHAT_HISTORY_PREFIX}${sessionId}`;
+  localStorage.removeItem(key);
+};
+
+export const getLastSessionId = (): string | null => {
+  return localStorage.getItem(LAST_SESSION_KEY);
+};
+
+export const saveLastSessionId = (sessionId: string): void => {
+  localStorage.setItem(LAST_SESSION_KEY, sessionId);
+};
+
+export const getLastLanguage = (): string | null => {
+  return localStorage.getItem(LAST_LANGUAGE_KEY);
+};
+
+export const saveLastLanguage = (language: string): void => {
+  localStorage.setItem(LAST_LANGUAGE_KEY, language);
+};
