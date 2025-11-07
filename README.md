@@ -7,9 +7,10 @@ Frontend completo en React + TypeScript para un sistema de chat inteligente con 
 - **Área de Usuario (/chat)**
   - Chat conversacional con historial persistente
   - Selector de idioma (Español, Inglés, Euskera)
-  - Control opcional de respuesta con audio (true/false)
+  - Control opcional de respuesta con audio (activar/desactivar)
+  - Reproducción de audio integrada en mensajes del asistente
   - Validación de session_id (mínimo 3 caracteres)
-  - Persistencia automática en localStorage
+  - Persistencia automática en localStorage (incluye audio)
   - Interfaz responsive y moderna
 
 - **Área de Admin (/admin)**
@@ -77,6 +78,7 @@ src/
 │   └── types.ts      # Tipos TypeScript de la API
 ├── components/       # Componentes React
 │   ├── Admin/        # Componentes del área admin
+│   ├── AudioToggle.tsx
 │   ├── ChatBox.tsx
 │   ├── MessageBubble.tsx
 │   ├── SessionIdInput.tsx
@@ -84,6 +86,10 @@ src/
 ├── config/           # Archivos de configuración JSON
 │   ├── apiConfig.json
 │   └── languages.json
+├── hooks/            # Custom React hooks
+│   ├── use-audio-player.ts  # Hook para reproducción de audio
+│   ├── use-mobile.tsx
+│   └── use-toast.ts
 ├── lib/              # Utilidades
 │   ├── storage.ts    # Helpers localStorage
 │   └── validators.ts # Schemas Zod
@@ -137,8 +143,9 @@ npm run lint
 2. Selecciona el idioma deseado
 3. (Opcional) Activa "Audio Response" para solicitar respuestas con audio
 4. Escribe mensajes en el chat
-5. El historial se guarda automáticamente
-6. Puedes limpiar el historial con el botón "Clear Chat"
+5. Si el audio está activado, las respuestas incluirán un botón "Play Audio" para reproducir
+6. El historial se guarda automáticamente (incluido el audio)
+7. Puedes limpiar el historial con el botón "Clear Chat"
 
 ### Panel de Admin
 
@@ -163,6 +170,24 @@ El frontend consume estos endpoints (definidos en `openapi.json`):
 - **audio_response**: Opcional, booleano (true/false)
 - **API key**: Requerido para operaciones admin
 
+## 🎵 Funcionalidad de Audio
+
+### Activación y uso
+- El toggle de audio (icono de volumen) activa/desactiva las respuestas con audio
+- Cuando está activado, el campo `audio_response: true` se envía al backend
+- Las respuestas incluirán el campo `sound_file_base64` con audio codificado en base64
+- Un botón "Play Audio" aparece en los mensajes del asistente que tienen audio
+
+### Almacenamiento
+- La preferencia de audio se guarda en `localStorage` (`audioEnabled`)
+- El audio se guarda junto con cada mensaje en el historial
+- **Nota**: Los archivos de audio base64 pueden ocupar espacio significativo en localStorage (límite típico: 5-10 MB por dominio)
+
+### Formato de audio
+- El hook `use-audio-player.ts` asume formato MP3 por defecto
+- El backend debe enviar audio compatible con el navegador (MP3, WAV, OGG)
+- La reproducción usa la Web Audio API nativa del navegador
+
 ## 🐛 Troubleshooting
 
 ### El botón "Enviar" está deshabilitado
@@ -177,6 +202,12 @@ El frontend consume estos endpoints (definidos en `openapi.json`):
 ### Operaciones admin fallan
 - Asegúrate de haber ingresado un API key válido
 - Verifica que el backend requiera ese header específico
+
+### El audio no se reproduce
+- Verifica que el backend haya enviado el campo `sound_file_base64`
+- Revisa la consola del navegador para errores de decodificación
+- Asegúrate de que el formato sea MP3 compatible con el navegador
+- Verifica que el audio esté activado en el toggle (icono de volumen)
 
 ## 📦 Deploy
 

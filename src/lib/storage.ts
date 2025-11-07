@@ -5,6 +5,7 @@ export interface StoredMessage {
   content: string;
   timestamp: number;
   turnNumber?: number;
+  soundFileBase64?: string;
 }
 
 const CHAT_HISTORY_PREFIX = "chat:";
@@ -56,6 +57,7 @@ export const addAssistantMessage = (
     content: response.reply,
     timestamp: Date.now(),
     turnNumber: response.turn_number,
+    soundFileBase64: response.sound_file_base64,
   };
   const updated = [...history, newMessage];
   saveChatHistory(sessionId, updated);

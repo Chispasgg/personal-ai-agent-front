@@ -2,13 +2,26 @@ import { cn } from "@/lib/utils";
 import { StoredMessage } from "@/lib/storage";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Button } from "@/components/ui/button";
+import { Play, Square } from "lucide-react";
+import { useAudioPlayer } from "@/hooks/use-audio-player";
 
 interface MessageBubbleProps {
-  message: StoredMessage;
+  readonly message: StoredMessage;
 }
 
 export const MessageBubble = ({ message }: MessageBubbleProps) => {
   const isUser = message.role === "user";
+  const { isPlaying, playAudioFromBase64, stopAudio } = useAudioPlayer();
+  const hasAudio = !isUser && message.soundFileBase64;
+
+  const handlePlayAudio = () => {
+    if (isPlaying) {
+      stopAudio();
+    } else if (message.soundFileBase64) {
+      playAudioFromBase64(message.soundFileBase64);
+    }
+  };
 
   return (
     <div
@@ -43,6 +56,28 @@ export const MessageBubble = ({ message }: MessageBubbleProps) => {
           <span className="text-xs opacity-70 mt-1 block">
             Turn {message.turnNumber}
           </span>
+        )}
+        {hasAudio && (
+          <div className="mt-2 pt-2 border-t border-current/20">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handlePlayAudio}
+              className="gap-2"
+            >
+              {isPlaying ? (
+                <>
+                  <Square className="h-4 w-4" />
+                  Stop Audio
+                </>
+              ) : (
+                <>
+                  <Play className="h-4 w-4" />
+                  Play Audio
+                </>
+              )}
+            </Button>
+          </div>
         )}
       </div>
     </div>

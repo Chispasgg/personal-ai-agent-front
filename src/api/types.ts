@@ -24,6 +24,7 @@ export interface ChatResponse {
   summary?: string | null;
   session_id: string;
   turn_number: number;
+  sound_file_base64?: string;
 }
 
 export interface IngestRequest {
