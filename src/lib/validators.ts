@@ -18,6 +18,7 @@ export const chatRequestSchema = z.object({
   session_id: sessionIdSchema,
   message: messageSchema,
   language: z.string().nullable().optional(),
+  audio_response: z.boolean().optional(),
 });
 
 export type ChatRequestValidated = z.infer<typeof chatRequestSchema>;

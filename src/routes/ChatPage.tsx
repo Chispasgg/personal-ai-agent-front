@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { SessionIdInput } from "@/components/SessionIdInput";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import { AudioToggle } from "@/components/AudioToggle";
 import { ChatBox } from "@/components/ChatBox";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,6 +16,8 @@ import {
   saveLastSessionId,
   getLastLanguage,
   saveLastLanguage,
+  getAudioEnabled,
+  saveAudioEnabled,
 } from "@/lib/storage";
 import { StoredMessage } from "@/lib/storage";
 import { toast } from "sonner";
@@ -23,6 +26,7 @@ import { Trash2 } from "lucide-react";
 export default function ChatPage() {
   const [sessionId, setSessionId] = useState("");
   const [language, setLanguage] = useState("es");
+  const [audioEnabled, setAudioEnabled] = useState(false);
   const [messages, setMessages] = useState<StoredMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [sessionIdError, setSessionIdError] = useState("");
@@ -31,6 +35,7 @@ export default function ChatPage() {
   useEffect(() => {
     const lastSession = getLastSessionId();
     const lastLang = getLastLanguage();
+    const lastAudio = getAudioEnabled();
     
     if (lastSession) {
       setSessionId(lastSession);
@@ -39,6 +44,7 @@ export default function ChatPage() {
     if (lastLang) {
       setLanguage(lastLang);
     }
+    setAudioEnabled(lastAudio);
   }, []);
 
   // Update messages when session ID changes
@@ -55,6 +61,11 @@ export default function ChatPage() {
       saveLastLanguage(language);
     }
   }, [language]);
+
+  // Save audio preference
+  useEffect(() => {
+    saveAudioEnabled(audioEnabled);
+  }, [audioEnabled]);
 
   const handleSessionIdChange = (value: string) => {
     setSessionId(value);
@@ -92,6 +103,7 @@ export default function ChatPage() {
         session_id: sessionId,
         message,
         language: language || null,
+        audio_response: audioEnabled,
       });
 
       // Add assistant response
@@ -144,6 +156,7 @@ export default function ChatPage() {
               error={sessionIdError}
             />
             <LanguageSelector value={language} onChange={setLanguage} />
+            <AudioToggle value={audioEnabled} onChange={setAudioEnabled} />
             <Button
               variant="destructive"
               onClick={handleClearChat}
@@ -156,7 +169,7 @@ export default function ChatPage() {
             </Button>
             <div className="pt-4 border-t">
               <p className="text-xs text-muted-foreground">
-                Session and language are automatically saved
+                Session, language, and audio are automatically saved
               </p>
             </div>
           </CardContent>

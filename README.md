@@ -7,6 +7,7 @@ Frontend completo en React + TypeScript para un sistema de chat inteligente con 
 - **Área de Usuario (/chat)**
   - Chat conversacional con historial persistente
   - Selector de idioma (Español, Inglés, Euskera)
+  - Control opcional de respuesta con audio (true/false)
   - Validación de session_id (mínimo 3 caracteres)
   - Persistencia automática en localStorage
   - Interfaz responsive y moderna
@@ -134,9 +135,10 @@ npm run lint
 
 1. Ingresa un `session_id` (mínimo 3 caracteres)
 2. Selecciona el idioma deseado
-3. Escribe mensajes en el chat
-4. El historial se guarda automáticamente
-5. Puedes limpiar el historial con el botón "Clear Chat"
+3. (Opcional) Activa "Audio Response" para solicitar respuestas con audio
+4. Escribe mensajes en el chat
+5. El historial se guarda automáticamente
+6. Puedes limpiar el historial con el botón "Clear Chat"
 
 ### Panel de Admin
 
@@ -158,6 +160,7 @@ El frontend consume estos endpoints (definidos en `openapi.json`):
 
 - **session_id**: Mínimo 3 caracteres, máximo 100
 - **message**: No puede estar vacío, máximo 5000 caracteres
+- **audio_response**: Opcional, booleano (true/false)
 - **API key**: Requerido para operaciones admin
 
 ## 🐛 Troubleshooting

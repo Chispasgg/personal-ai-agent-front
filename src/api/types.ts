@@ -4,6 +4,7 @@ export interface ChatRequest {
   session_id: string;
   message: string;
   language?: string | null;
+  audio_response?: boolean;
 }
 
 export interface ExtractedData {

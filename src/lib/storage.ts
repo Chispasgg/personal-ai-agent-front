@@ -10,6 +10,7 @@ export interface StoredMessage {
 const CHAT_HISTORY_PREFIX = "chat:";
 const LAST_SESSION_KEY = "last_session_id";
 const LAST_LANGUAGE_KEY = "last_language";
+const AUDIO_ENABLED_KEY = "audio_enabled";
 
 export const getChatHistory = (sessionId: string): StoredMessage[] => {
   const key = `${CHAT_HISTORY_PREFIX}${sessionId}`;
@@ -80,4 +81,14 @@ export const getLastLanguage = (): string | null => {
 
 export const saveLastLanguage = (language: string): void => {
   localStorage.setItem(LAST_LANGUAGE_KEY, language);
+};
+
+export const getAudioEnabled = (): boolean => {
+  const stored = localStorage.getItem(AUDIO_ENABLED_KEY);
+  if (stored === null) return false; // default to false
+  return stored === "true";
+};
+
+export const saveAudioEnabled = (enabled: boolean): void => {
+  localStorage.setItem(AUDIO_ENABLED_KEY, enabled.toString());
 };
